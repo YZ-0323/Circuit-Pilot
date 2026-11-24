@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Circuit Pilot</title><link rel="stylesheet" href="panel.css"></head>
+<body>
+  <header class="hero"><div class="brand"><span>CIRCUIT PILOT<small>TINKERCAD CIRCUIT ASSISTANT</small></span><span class="version">0.1</span></div><h1>Build your circuit.</h1><p>Inspect, wire, build</p></header>
+  <div class="connection"><span id="led" class="dot"></span><span id="pageStatus">Looking for the circuit editor...</span><button id="refresh" class="icon" title="Refresh page status" aria-label="Refresh page status">Refresh</button></div>
+  <main>
+    <details id="settings" class="card settings"><summary><span>Model connection</span><span id="modelBadge" class="badge">Not configured</span></summary>
+      <div class="preset"><button data-preset="custom">Custom API</button><button data-preset="ollama">Ollama</button><button data-preset="lmstudio">LM Studio</button></div>
+      <label>API endpoint<input id="baseUrl" type="url" placeholder="https://api.example.com/v1" autocomplete="off"></label>
+      <label>API Key <span class="muted">Optional for local services</span><input id="apiKey" type="password" placeholder="Sent only to the configured service" autocomplete="off"></label>
+      <label>Model ID<div class="input-row"><input id="model" list="models" placeholder="Enter the service model name"><button id="listModels">Load</button></div><datalist id="models"></datalist></label>
+      <label class="check"><input id="vision" type="checkbox" checked>Model supports images (required for inspection and building)</label>
+      <label class="check"><input id="rememberKey" type="checkbox">Save API key in this browser</label>
+      <details class="advanced"><summary>Compatibility settings</summary><label class="check"><input id="jsonMode" type="checkbox">Enable JSON response_format</label><label>Request timeout (seconds)<input id="timeout" type="number" min="20" max="600" value="180"></label><p class="hint">Only standard Chat Completions fields are sent by default. Text-only models can generate plans and answer wiring questions.</p></details>
+      <div class="row"><button id="saveSettings" class="primary">Save connection</button><button id="testModel">Test connection</button></div>
+      <p class="hint">Screenshots, tasks, and visible page text are sent to your configured model service. Keys are kept for the browser session by default. No additional relay server is used.</p>
+    </details>
+    <nav class="tabs" aria-label="Features"><button class="selected" data-tab="build" aria-selected="true">Build circuit</button><button data-tab="inspect" aria-selected="false">Inspect circuit</button><button data-tab="wiring" aria-selected="false">Wiring help</button></nav>
+    <section id="build" class="tab-body">
+      <div class="section-label">Describe your circuit</div>
+      <textarea id="task" rows="5" placeholder="Example: Blink an LED every second with Arduino Uno. List the components and build it in the current circuit."></textarea>
+      <div class="chips"><button data-example="led">Blinking LED</button><button data-example="pot">LED dimmer</button><button data-example="plant">Watering control</button></div>
+      <div class="inline"><label class="check"><input id="includeCurrent" type="checkbox" checked>Use current circuit</label><label class="file-button" for="reference">Add reference image</label><input id="reference" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+      <div id="referenceInfo" class="hint" hidden><span id="referenceName"></span><button id="removeReference" class="text-button">Remove</button></div>
+      <button id="makePlan" class="primary wide">Generate build plan</button>
+      <p class="hint">Generate and review a plan before starting. Automatic building edits the current circuit step by step. Use a copy of your design for initial trials.</p>
+      <article id="planCard" class="card" hidden><div class="section-label">Build plan</div><div id="planOutput"></div><button id="exportPlan" class="secondary wide">Export plan JSON</button></article>
+      <div id="controls" class="card" hidden><div class="section-label">Run in Tinkercad</div><label>Action limit<input id="stepLimit" type="number" min="1" max="200" value="40"></label><div class="row"><button id="start" class="primary">Start building</button><button id="singleStep">Run one step</button></div><p class="hint">Keep the circuit tab in the foreground and avoid manual edits while running. Press Alt + Shift + S to stop.</p></div>
+    </section>
+    <section id="inspect" class="tab-body" hidden><div class="section-label">Inspect current viewport</div><p class="intro">Identify visible components, inspect wiring, and list anything that cannot be confirmed.</p><button id="analyze" class="primary wide">Inspect current circuit</button><label class="check monitor"><input id="monitor" type="checkbox">Inspect every 60 seconds (uses the model)</label><article id="analysisOutput" class="card" hidden></article></section>
+    <section id="wiring" class="tab-body" hidden><label>Find components and wiring<input id="knowledgeSearch" type="search" placeholder="Motor, potentiometer, breadboard..."></label><div id="knowledgeCards"></div><label>Ask the model<textarea id="question" rows="3" placeholder="Example: Why can a motor not be powered directly by an Arduino pin?"></textarea></label><button id="ask" class="primary wide">Explain wiring</button><p class="hint">Uses built-in references and model answers without live web search. Reference cards link to original documentation.</p><article id="answerOutput" class="card" hidden></article></section>
+    <div id="status" class="status" role="status" aria-live="polite">Configure a model connection to begin.</div>
+    <button id="stop" class="stop wide" hidden>Stop current task</button>
+    <details id="observation" class="card" hidden><summary>Latest viewport</summary><img id="screenshot" alt="Latest Tinkercad circuit screenshot"><p id="observationMeta" class="hint"></p></details>
+    <details class="card"><summary>Activity log <span id="logCount" class="badge">0</span></summary><ol id="logs"></ol><div class="row"><button id="exportLog">Export log</button><button id="clearLog">Clear log</button></div></details>
+    <footer>Experimental. Visual inspection does not verify electrical correctness.<br>Verify pin connections and simulation results.</footer>
+  </main>
+  <script type="module" src="panel.js"></script>
+</body></html>
