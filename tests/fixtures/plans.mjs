@@ -1,0 +1,17 @@
+export const ledPlan = (platform='wokwi') => ({
+  platform,title:'LED 闪烁',summary:'Arduino Uno 上的外接 LED 每秒闪烁；从空白电路开始。',
+  parts:[
+    {id:'U1',name:'Arduino Uno',value:'5V',wokwi:{type:'wokwi-arduino-uno',attrs:{},left:0,top:0}},
+    {id:'R1',name:'电阻',value:'330Ω',wokwi:{type:'wokwi-resistor',attrs:{value:'330'},left:320,top:40,rotate:90}},
+    {id:'L1',name:'LED',value:'蓝色',wokwi:{type:'wokwi-led',attrs:{color:'blue'},left:440,top:40}},
+  ],
+  wires:[
+    {from:{part:'U1',pin:'D13',wokwiPin:'13'},to:{part:'R1',pin:'1',wokwiPin:'1'},color:'blue',route:['v-20','h100']},
+    {from:{part:'R1',pin:'2',wokwiPin:'2'},to:{part:'L1',pin:'阳极 A',wokwiPin:'A'},color:'blue'},
+    {from:{part:'L1',pin:'阴极 C',wokwiPin:'C'},to:{part:'U1',pin:'GND.1',wokwiPin:'GND.1'},color:'black'},
+  ],
+  steps:['放置 Uno、电阻和 LED。','按编号连接三条导线。','粘贴代码并运行仿真。'],
+  checks:['核对电阻阻值为 330Ω。','LED 每秒亮灭交替。'],
+  codeFilename:'sketch.ino',libraries:[],
+  code:'void setup() { pinMode(13, OUTPUT); }\nvoid loop() { digitalWrite(13, HIGH); delay(1000); digitalWrite(13, LOW); delay(1000); }\n',
+});

@@ -20,6 +20,23 @@ test('actual local HTTP round-trip supports auth, images, JSON mode, model disco
 test('does not send Authorization for local models without a key',async()=>{
   await requestModel({baseUrl:'http://localhost:11434',model:'test'},[userMessage('Hi')],{fetchImpl:async(url,opts)=>{assert.equal(opts.headers.Authorization,undefined);assert.equal(opts.redirect,'error');assert.equal(opts.credentials,'omit');return Response.json({choices:[{message:{content:'OK'}}]});}});
 });
+
+test('third-party HTTPS full endpoint sends bearer auth and accepts text content arrays',async()=>{
+  const config={baseUrl:'https://gateway.example/api/v3/chat/completions',model:'provider/vision-model',apiKey:' test-token '};
+  const result=await requestModel(config,[userMessage('Generate Wokwi plan')],{fetchImpl:async(url,opts)=>{
+    assert.equal(url,'https://gateway.example/api/v3/chat/completions');
+    assert.equal(opts.headers.Authorization,'Bearer test-token');
+    const body=JSON.parse(opts.body);assert.equal(body.model,'provider/vision-model');assert.equal(body.response_format,undefined);
+    return Response.json({choices:[{message:{content:[{type:'text',text:'{"ok":true}'}]}}]});
+  }});assert.equal(result,'{"ok":true}');
+});
+
+test('LM Studio model discovery uses its compatible URL and optional authentication',async()=>{
+  assert.deepEqual(await listModels({baseUrl:'http://localhost:1234/v1',apiKey:'local-token'},{fetchImpl:async(url,opts)=>{
+    assert.equal(url,'http://localhost:1234/v1/models');assert.equal(opts.headers.Authorization,'Bearer local-token');
+    return Response.json({data:[{id:'local-model'}]});
+  }}),['local-model']);
+});
 test('HTTP errors never surface server text containing secrets',async()=>{
   await assert.rejects(requestModel({baseUrl:'https://example.com/v1',model:'x'},[],{fetchImpl:async()=>new Response('secret=DO_NOT_LEAK',{status:401})}),e=>e.message.includes('401')&&!e.message.includes('DO_NOT_LEAK'));
 });

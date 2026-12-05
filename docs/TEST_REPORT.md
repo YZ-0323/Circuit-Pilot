@@ -1,37 +1,60 @@
-# Validation record
+# 验证记录
 
-Date: 2026-11-23. Version: 0.1.0.
+日期：2026-12-04。版本：0.2.0。
 
-## Automated checks
+## 自动化测试
 
-| Check | Result and scope |
+| 检查 | 结果与范围 |
 | --- | --- |
-| Node tests | 24 tests covering core logic, local HTTP, and mocked Chrome APIs |
-| Static checks | Manifest, 8 JavaScript modules, HTML IDs, control bindings, icon paths, and CSP-safe rendering |
-| Local HTTP service | Chat Completions POST, image messages, authentication, JSON mode, and model discovery |
-| Input driver | CSS coordinates, high-DPI handling, segmented dragging, keyboard modifiers, and input release |
-| Cancellation | Stop during dragging; reject changed tabs, navigation, unfocused windows, and stale observations |
-| English conversion | English UI, errors, prompts, references, examples, and test expectations; decorative symbols removed |
-| Packaging | Private configuration, Git history, environments, logs, and backups are excluded |
+| Node 测试 | 35 项：方案/动作协议、双平台 URL、导出、模型接口和模拟 Chrome 输入 |
+| 静态检查 | MV3 manifest、9 个 JS 模块、HTML ID/绑定、资源路径、CSP 安全渲染 |
+| 真实本地 HTTP 回环 | Chat Completions POST、图片消息、Bearer 认证、JSON 模式、模型列表 |
+| 第三方兼容格式 | 模拟 HTTPS 网关、自定义路径和模型 ID、文本数组响应、可选 JSON 格式 |
+| 本地兼容格式 | Ollama / LM Studio 地址、空密钥和可选认证、模型发现 |
+| 双平台公共导出 | 方案 JSON、元件 CSV、接线 CSV、接线 SVG、代码、步骤；按需库清单 |
+| Wokwi diagram | 元件/属性/布局、导线首尾映射、弯折路径、常用引脚、无效/遗漏映射拒绝 |
+| 文件完整性 | ZIP 本地记录、中央目录、CRC32、UTF-8 文件内容与原始导出一致 |
+| 渲染与表格 | XML 转义、CSV 公式转义、文件名限制、不可见导线颜色拒绝 |
+| 浏览器输入 | 坐标转换、单次观察授权、拖拽/按键、输入释放、页面变化与取消保护 |
+| Windows 开发脚本 | Node 20.9 可直接运行 npm test / npm run check，不再依赖 shell 通配展开或 import.meta.dirname |
 
-The tests use a local test server and mocked Chrome APIs. Passing them does not validate a real provider, browser interaction with Tinkercad, or vision-model pin accuracy. The static checker targets Node.js 22 or later; Node.js 20.9 requires an in-memory compatibility substitution for `import.meta.dirname`.
+本地 HTTP 测试在受限沙箱内受阻，授权后在沙箱外通过。第三方服务格式测试使用模拟 fetch，不连接真实云端账户。
 
-## Not verified
+## Chrome 界面集成检查
 
-- Installation into the user Chrome profile.
-- A real cloud API key or local vision model.
-- Component placement, wiring, code entry, and simulation in a real Tinkercad design.
-- Chrome Web Store review, signing, or publication.
-- macOS editing shortcuts.
+通过 `scripts/smoke-ui.mjs` 在真实无窗口 Chrome 中加载 HTML、CSS、ES modules；浏览器扩展 API 与 AI 响应由本地测试夹具提供。
 
-## Manual acceptance check
+已验证：
 
-1. Open an empty Circuits editor and confirm the panel detects it.
-2. Configure a real vision model, save the connection, and pass the text connection test.
-3. Inspect the empty circuit and confirm the answer reflects the visible viewport.
-4. Generate the blinking LED plan, review it, and run one step.
-5. Confirm the target is correct, continue building, and verify LED, resistor, GND, and D13 connections.
-6. Inspect the program, simulation state, and blinking behavior.
-7. Stop during a drag or wait and confirm no later actions are sent.
+1. 工作台默认不显示设置表单，AI 设置页独立显示。
+2. 修改并测试草稿不覆盖实际使用配置，只有保存才切换模型。
+3. 持久密钥可保存，并在取消勾选后保存时移除。
+4. Wokwi 可下载 diagram、代码、SVG 和完整 ZIP；diagram 包含预期首尾引脚。
+5. Tinkercad 可下载全部公共文件，隐藏 Wokwi 专用导出。
+6. 切换平台清除旧方案；不匹配的前台编辑器在连接调试器前被拒绝。
+7. 无效 Wokwi 映射不能产生可下载的新方案。
+8. 模拟单步运行、检查、接线问答完成。
+9. 文字模型在非编辑器页面仍能生成；使用图片时给出明确错误。
+10. 300、390、600 px 宽度无整页横向溢出。
+11. 无浏览器页面脚本异常。
 
-Model-reported completion is not a substitute for these checks.
+人工查看了生成页、设置页、Wokwi 结果页截图。截图与下载夹具在 `outputs/ui/`，不包含在发布包中。
+
+## 未验证的范围
+
+- 用户 Chrome 配置中的扩展安装与真实权限提示。
+- 真实第三方 API 密钥、Ollama / LM Studio 模型推理及真实视觉质量。
+- 真实 Tinkercad / Wokwi 编辑器中的元件放置、接线、代码编译与仿真。
+- 未收录元件的存在性、引脚及自定义芯片资源。
+- Chrome Web Store 审核和 macOS 快捷键。
+
+SVG 是逐线引脚示意，并非物理元件位置图。结构和文件校验不构成电气正确性证明。
+
+## 真实环境验收
+
+1. 重新加载扩展并确认两个平台的编辑器识别正常。
+2. 在 AI 设置中配置真实第三方或本地服务，测试后保存。
+3. 在空白 Wokwi 项目中导入 LED 示例的 diagram.json 与 sketch.ino，确认编译与闪烁行为。
+4. 在 Tinkercad 中按同名元件和导线编号复建，核对电阻、极性和 GND。
+5. 分别执行一步，确认操作目标正确后再连续搭建。
+6. 检查真实画面与模型报告是否一致，停止时确认没有后续输入。

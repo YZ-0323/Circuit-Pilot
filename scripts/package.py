@@ -26,7 +26,7 @@ def is_link(path):
 
 def package(root=ROOT, output=None):
     root = Path(root).resolve()
-    output = Path(output) if output is not None else root.parent / 'Circuit_Pilot_Tinkercad_v0.1.0.zip'
+    output = Path(output) if output is not None else root / 'Circuit_Pilot_v0.2.0.zip'
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:
         for directory, dirs, files in os.walk(root, followlinks=False):
             parent = Path(directory)

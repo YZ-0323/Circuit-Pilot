@@ -42,7 +42,7 @@ export function createDriver(api, {delay=sleep, now=Date.now}={}) {
   async function begin(tabId) {
     await stop();
     const tab=await api.tabs.get(tabId);
-    if (!isEditorUrl(tab.url)) throw new Error('Open a Tinkercad circuit editor page with a URL ending in /editel.');
+    if (!isEditorUrl(tab.url)) throw new Error('Open a Tinkercad or Wokwi circuit editor page.');
     const s={id:crypto.randomUUID(),tabId,url:tab.url,sequence:0,heldKeys:[],mouseDown:false,cancelled:false};
     session=s;
     try {

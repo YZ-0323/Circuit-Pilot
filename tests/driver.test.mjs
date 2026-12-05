@@ -17,6 +17,14 @@ test('driver captures current viewport and transforms normalized coordinates usi
   const press=f.calls.find(c=>c.params?.type==='mousePressed');assert.equal(press.params.x,250);assert.equal(press.params.y,350);
   assert.equal(f.calls.find(c=>c.method==='Page.captureScreenshot').params.captureBeyondViewport,false);
 });
+
+test('Wokwi uses the same observation and input guards and stops after navigation',async()=>{
+  const f=fixture();f.tab.url='https://wokwi.com/projects/123456';const {s,o}=await ready(f);
+  await f.driver.act(s.id,o.observationId,{type:'click',x:.25,y:.5});
+  assert.equal(f.calls.find(c=>c.params?.type==='mousePressed').params.x,250);
+  const next=await f.driver.observe(s.id);f.tab.url='https://wokwi.com/login';
+  await assert.rejects(f.driver.act(s.id,next.observationId,{type:'click',x:.5,y:.5}),/changed/);
+});
 test('each observation can authorize only one action',async()=>{
   const f=fixture(),{s,o}=await ready(f);await f.driver.act(s.id,o.observationId,{type:'click',x:0,y:0});
   await assert.rejects(f.driver.act(s.id,o.observationId,{type:'click',x:0,y:0}),/expired/);
