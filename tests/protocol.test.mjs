@@ -41,11 +41,11 @@ test('completion needs evidence and repeat detector limits loops',()=>{
   assert.ok(repeatedAction([{action},{action},{action}],action));
   assert.equal(repeatedAction([{action},{action}],action),false);
 });
-test('English and Chinese component lookup find the correct static reference',()=>{
+test('English component lookup finds the correct static reference',()=>{
   assert.equal(searchKnowledge('potentiometer')[0].id,'pot');
   assert.equal(searchKnowledge('motor')[0].id,'motor');
-  assert.equal(searchKnowledge('电位器')[0].id,'pot');
-  assert.equal(searchKnowledge('电机')[0].id,'motor');
+  assert.equal(searchKnowledge('knob')[0].id,'pot');
+  assert.equal(searchKnowledge('pump')[0].id,'motor');
   assert.ok(searchKnowledge('').length>=5);
   assert.equal(searchKnowledge('no_such_part_9981').length,0);
 });

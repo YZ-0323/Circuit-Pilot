@@ -1,4 +1,3 @@
-// Serialized by chrome.scripting into the isolated world. No page internals.
 export function observeDOM() {
   const width = innerWidth, height = innerHeight;
   const visible = el => {

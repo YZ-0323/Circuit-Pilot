@@ -1,6 +1,5 @@
 import {validatePlan} from './protocol.js';
 
-// Pin names follow https://docs.wokwi.com/diagram-format and the part references.
 export const WOKWI_PINS = {
   'wokwi-arduino-uno': [...Array.from({length:14},(_,i)=>String(i)), ...Array.from({length:6},(_,i)=>`A${i}`), 'GND.1','GND.2','GND.3','5V','VIN','3.3V','IOREF','AREF','RESET'],
   'wokwi-led': ['A','C'],
@@ -16,27 +15,27 @@ export const endpointLabel = endpoint => `${endpoint.part} · ${endpoint.pin}`;
 
 export function buildWokwiDiagram(plan) {
   validatePlan(plan);
-  if (plan.platform !== 'wokwi') throw new Error('请先生成 Wokwi 方案，再导出 diagram.json。');
+  if (plan.platform !== 'wokwi') throw new Error('Generate a Wokwi plan before exporting diagram.json.');
   const parts = plan.parts.map((part,i)=>{
     const w = part.wokwi;
-    if (!record(w) || !/^(?:wokwi|board)-[a-z0-9-]+$/.test(w.type || '')) throw new Error(`${part.id} 缺少有效的 Wokwi 元件类型，请重新生成方案。`);
-    if (!record(w.attrs) || Object.entries(w.attrs).some(([k,v])=> !/^[a-zA-Z][a-zA-Z0-9_-]{0,60}$/.test(k) || typeof v !== 'string' || v.length > 500)) throw new Error(`${part.id} 的 Wokwi 属性无效。`);
-    for (const key of ['left','top','rotate']) if (w[key] !== undefined && (!Number.isFinite(w[key]) || Math.abs(w[key]) > 20000)) throw new Error(`${part.id} 的布局坐标无效。`);
+    if (!record(w) || !/^(?:wokwi|board)-[a-z0-9-]+$/.test(w.type || '')) throw new Error(`${part.id} is missing a valid Wokwi part type. Generate a new plan.`);
+    if (!record(w.attrs) || Object.entries(w.attrs).some(([k,v])=> !/^[a-zA-Z][a-zA-Z0-9_-]{0,60}$/.test(k) || typeof v !== 'string' || v.length > 500)) throw new Error(`${part.id} has invalid Wokwi attributes.`);
+    for (const key of ['left','top','rotate']) if (w[key] !== undefined && (!Number.isFinite(w[key]) || Math.abs(w[key]) > 20000)) throw new Error(`${part.id} has invalid layout coordinates.`);
     return {id:part.id,type:w.type,left:w.left ?? (i%4)*220,top:w.top ?? Math.floor(i/4)*240,rotate:w.rotate ?? 0,attrs:{...w.attrs}};
   });
   const byId = new Map(parts.map(p=>[p.id,p]));
   const seen = new Set();
   const connections = plan.wires.map(w=>{
     const pins = [w.from,w.to].map(e=>{
-      if (typeof e.wokwiPin !== 'string' || !/^[A-Za-z0-9_.+-]{1,80}$/.test(e.wokwiPin)) throw new Error(`${endpointLabel(e)} 缺少 Wokwi 引脚映射。`);
+      if (typeof e.wokwiPin !== 'string' || !/^[A-Za-z0-9_.+-]{1,80}$/.test(e.wokwiPin)) throw new Error(`${endpointLabel(e)} is missing a Wokwi pin mapping.`);
       const known = WOKWI_PINS[byId.get(e.part).type];
-      if (known && !known.includes(e.wokwiPin)) throw new Error(`${e.part}:${e.wokwiPin} 不是有效的 Wokwi 引脚。`);
+      if (known && !known.includes(e.wokwiPin)) throw new Error(`${e.part}:${e.wokwiPin} is not a valid Wokwi pin.`);
       return `${e.part}:${e.wokwiPin}`;
     });
     const signature = [...pins].sort().join('|');
-    if (pins[0] === pins[1] || seen.has(signature)) throw new Error('Wokwi 接线存在重复或自连引脚。');
+    if (pins[0] === pins[1] || seen.has(signature)) throw new Error('Wokwi connections contain duplicate or self-connected pins.');
     seen.add(signature);
-    if (w.route !== undefined && (!Array.isArray(w.route) || w.route.length > 30 || w.route.filter(s=>s==='*').length > 1 || w.route.some(s=>typeof s !== 'string' || !/^(?:\*|[vh]-?\d{1,5}(?:\.\d{1,3})?)$/.test(s)))) throw new Error('Wokwi 导线路径无效。');
+    if (w.route !== undefined && (!Array.isArray(w.route) || w.route.length > 30 || w.route.filter(s=>s==='*').length > 1 || w.route.some(s=>typeof s !== 'string' || !/^(?:\*|[vh]-?\d{1,5}(?:\.\d{1,3})?)$/.test(s)))) throw new Error('Invalid Wokwi wire route.');
     return [...pins,color(w),w.route || []];
   });
   return {version:1,author:'Circuit Pilot',editor:'wokwi',parts,connections};
@@ -45,24 +44,23 @@ export function buildWokwiDiagram(plan) {
 export function diagramWarnings(plan) {
   if (plan.platform !== 'wokwi') return [];
   const unknown = [...new Set(plan.parts.map(p=>p.wokwi?.type).filter(type=>!WOKWI_PINS[type]))];
-  return unknown.length ? [`以下型号的引脚需在 Wokwi 中核验：${unknown.join('、')}`] : [];
+  return unknown.length ? [`Verify pins in Wokwi for these part types: ${unknown.join(', ')}`] : [];
 }
 
 function csv(rows) {
   return '\uFEFF' + rows.map(row=>row.map(value=>{
     let s = String(value ?? '');
-    // Keep user/model text from becoming a spreadsheet formula.
     if (/^[\s]*[=+@-]/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g,'""') + '"';
   }).join(',')).join('\r\n') + '\r\n';
 }
 export function partsCsv(plan) {
   validatePlan(plan);
-  return csv([['元件 ID','元件','规格','数量','Wokwi 类型'],...plan.parts.map(p=>[p.id,p.name,p.value || '',1,p.wokwi?.type || ''])]);
+  return csv([['Part ID','Component','Value','Quantity','Wokwi type'],...plan.parts.map(p=>[p.id,p.name,p.value || '',1,p.wokwi?.type || ''])]);
 }
 export function wiringCsv(plan) {
   validatePlan(plan);
-  return csv([['导线','起点元件','起点引脚','终点元件','终点引脚','颜色','说明','Wokwi 起点','Wokwi 终点'],...plan.wires.map((w,i)=>[`W${i+1}`,w.from.part,w.from.pin,w.to.part,w.to.pin,color(w),w.note || '',w.from.wokwiPin || '',w.to.wokwiPin || ''])]);
+  return csv([['Wire','Source part','Source pin','Target part','Target pin','Color','Notes','Wokwi source','Wokwi target'],...plan.wires.map((w,i)=>[`W${i+1}`,w.from.part,w.from.pin,w.to.part,w.to.pin,color(w),w.note || '',w.from.wokwiPin || '',w.to.wokwiPin || ''])]);
 }
 
 function lines(value, limit=25) {
@@ -99,8 +97,8 @@ export function wiringSvg(plan) {
       ${wire.note?svgText(wire.note,44,end-noteHeight+16,'#536c86',13,108):''}</g>`;
     y=end+12;return row;
   });
-  if (!rows.length) {rows.push(svgText('此方案无需外部导线。',36,y+30));y+=70;}
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="${y+24}" viewBox="0 0 960 ${y+24}" role="img" aria-labelledby="title desc"><title id="title">${xml(plan.title)} · 接线图</title><desc id="desc">逐线显示元件与引脚。编号与接线首尾表一致，同名引脚表示同一连接点；不代表实际元件位置。</desc><rect width="100%" height="100%" fill="#f0f7ff"/><g font-family="Segoe UI, Microsoft YaHei, sans-serif">${svgText('逐线接线图',30,42,'#133a64',24)}${svgText('按编号连接两端 · 同名引脚是同一连接点 · 实际位置请对照编辑器',30,76,'#536c86',14,120)}${rows.join('')}</g></svg>`;
+  if (!rows.length) {rows.push(svgText('No external wires needed.',36,y+30));y+=70;}
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="${y+24}" viewBox="0 0 960 ${y+24}" role="img" aria-labelledby="title desc"><title id="title">${xml(plan.title)} · Wiring diagram</title><desc id="desc">Each wire shows its components and pins. Numbers match the connections table. Matching pin names identify the same connection point, not physical positions.</desc><rect width="100%" height="100%" fill="#f0f7ff"/><g font-family="Segoe UI, Microsoft YaHei, sans-serif">${svgText('Wire-by-wire diagram',30,42,'#133a64',24)}${svgText('Connect by wire number · Matching pin names identify the same point · Check positions in the editor',30,76,'#536c86',14,120)}${rows.join('')}</g></svg>`;
 }
 
 export function artifactFiles(plan,task='') {
@@ -111,7 +109,7 @@ export function artifactFiles(plan,task='') {
     {name:'wiring.svg',type:'image/svg+xml',content:wiringSvg(plan)},
     {name:'parts.csv',type:'text/csv',content:partsCsv(plan)},
     {name:'wiring.csv',type:'text/csv',content:wiringCsv(plan)},
-    {name:'instructions.md',type:'text/markdown',content:`# ${plan.title}\n\n${plan.summary}\n\n## 搭建步骤\n\n${plan.steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\n## 检查\n\n${[...plan.checks,...diagramWarnings(plan)].map(s=>`- ${s}`).join('\n')}\n\n接线图为逐线引脚示意，非编辑器截图。请按接线首尾表核对实际引脚。\n${plan.platform==='wokwi'?'将 diagram.json 与代码放入同一 Wokwi 项目；如有 libraries.txt，一并导入。':'在 Tinkercad 中按元件清单放置元件，再按 wiring.svg / wiring.csv 接线，将代码粘贴到文本编辑器。'}\n生成结果尚未经实际仿真验证。\n`},
+    {name:'instructions.md',type:'text/markdown',content:`# ${plan.title}\n\n${plan.summary}\n\n## Build steps\n\n${plan.steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\n## Checks\n\n${[...plan.checks,...diagramWarnings(plan)].map(s=>`- ${s}`).join('\n')}\n\nThis is a wire-by-wire pin diagram, not an editor screenshot. Verify actual pins against the connections table.\n${plan.platform==='wokwi'?'Add diagram.json and the code to the same Wokwi project. Include libraries.txt when provided.':'In Tinkercad, place the listed parts, connect them using wiring.svg / wiring.csv, and paste the code into the text editor.'}\nThe generated result has not been verified in a live simulation.\n`},
   ];
   if (plan.code?.trim()) files.push({name:plan.codeFilename || 'sketch.ino',type:'text/plain',content:plan.code});
   if (plan.libraries?.length) files.push({name:'libraries.txt',type:'text/plain',content:plan.libraries.join('\n')+'\n'});
@@ -119,7 +117,6 @@ export function artifactFiles(plan,task='') {
   return files;
 }
 
-// ZIP STORE: one browser download, UTF-8 filenames, no runtime dependency.
 export function zipFiles(files) {
   const encoder=new TextEncoder(),local=[],central=[];let offset=0;
   const header=(size)=>{const data=new Uint8Array(size);return [data,new DataView(data.buffer)];};

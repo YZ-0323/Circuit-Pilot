@@ -42,7 +42,7 @@ test('other Wokwi part types carry explicit pin verification warnings',()=>{
 test('library files and non-Arduino code filenames are preserved; passive circuits omit code',()=>{
   const p=ledPlan();p.codeFilename='main.py';p.code='print("hello")';p.libraries=['Example Library@1.0.0'];
   let files=artifactFiles(p);assert.ok(files.some(f=>f.name==='main.py'));assert.equal(files.find(f=>f.name==='libraries.txt').content,'Example Library@1.0.0\n');
-  p.code='';p.wires=[];files=artifactFiles(p);assert.ok(!files.some(f=>f.name==='main.py'));assert.match(wiringSvg(p),/无需外部导线/);
+  p.code='';p.wires=[];files=artifactFiles(p);assert.ok(!files.some(f=>f.name==='main.py'));assert.match(wiringSvg(p),/No external wires needed/);
 });
 test('ZIP local records, directory, CRC and UTF-8 payloads agree with every exported file',async()=>{
   const files=artifactFiles(ledPlan()),bytes=new Uint8Array(await zipFiles(files).arrayBuffer()),view=new DataView(bytes.buffer),decoder=new TextDecoder();
@@ -51,7 +51,6 @@ test('ZIP local records, directory, CRC and UTF-8 payloads agree with every expo
     offsets.push(pos);assert.equal(view.getUint32(pos,true),0x04034b50);assert.equal(view.getUint16(pos+6,true),0x800);
     const size=view.getUint32(pos+18,true),len=view.getUint16(pos+26,true),data=bytes.slice(pos+30+len,pos+30+len+size);
     assert.equal(decoder.decode(bytes.slice(pos+30,pos+30+len)),f.name);assert.equal(decoder.decode(data),f.content.replace(/^\uFEFF/,''));
-    // Independent table-based CRC32 verification of the stored payload.
     const table=Array.from({length:256},(_,i)=>{let c=i;for(let k=0;k<8;k++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
     let crc=0xffffffff;for(const byte of data)crc=table[(crc^byte)&255]^(crc>>>8);
     assert.equal(view.getUint32(pos+14,true),(crc^0xffffffff)>>>0);pos+=30+len+size;

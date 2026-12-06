@@ -1,5 +1,3 @@
-// Optional real-browser integration check. No runtime dependencies are added to the extension.
-// node scripts/smoke-ui.mjs <path-to-playwright/index.mjs> <path-to-chrome-or-edge>
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {once} from 'node:events';
@@ -22,7 +20,7 @@ const server=http.createServer(async(req,res)=>{
       let result={ok:true};
       if(context?.task && !context.plan){result=ledPlan(context.platform);if(invalidNext){delete result.parts[0].wokwi;invalidNext=false;}}
       else if(context?.plan)result={status:'done',note:'fixture completion',evidence:['fixture evidence']};
-      else if(context?.question)result={answer:'通过限流电阻连接 LED。',steps:['连接 D13 与电阻。'],checks:['核对电阻阻值。']};
+      else if(context?.question)result={answer:'Connect the LED through a current-limiting resistor.',steps:['Connect D13 to the resistor.'],checks:['Check the resistor value.']};
       else if(context?.viewport)result={summary:'fixture inspection',components:['Uno'],connections:[],issues:[],uncertain:[],next:[]};
       res.setHeader('Content-Type','application/json');res.end(JSON.stringify({choices:[{message:{content:JSON.stringify(result)},finish_reason:'stop'}]}));return;
     }
@@ -56,7 +54,7 @@ try {
     };
   },{origin});
   const waitIdle=()=>page.waitForFunction(()=>!document.getElementById('makePlan').disabled);
-  const generate=async()=>{await page.locator('#makePlan').click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('方案已生成'));await waitIdle();};
+  const generate=async()=>{await page.locator('#makePlan').click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Plan generated'));await waitIdle();};
   const download=async(id,name)=>{const pending=page.waitForEvent('download');await page.locator('#'+id).click();const file=await pending;assert.equal(file.suggestedFilename(),name);await file.saveAs(path.join(output,name));};
   await page.goto(origin+'/panel.html');await page.waitForFunction(()=>document.getElementById('modelBadge').textContent==='fixture-model');
   assert.equal(await page.locator('#settings').isVisible(),false);
@@ -82,18 +80,16 @@ try {
   await page.locator('#platform').selectOption('tinkercad');assert.equal(await page.locator('#planCard').isVisible(),false);
   await generate();assert.equal(await page.locator('#exportDiagram').isVisible(),false);
   await download('exportBundle','circuit-pilot-tinkercad.zip');
-  // A Tinkercad plan must never execute against the active Wokwi project.
   await page.locator('#controls summary').click();await page.locator('#singleStep').click();await waitIdle();
-  assert.match(await page.locator('#status').textContent(),/对应编辑器/);
+  assert.match(await page.locator('#status').textContent(),/matching editor/);
   assert.equal(await page.evaluate(()=>fixture.messages.filter(m=>m.type==='BEGIN').length),0);
   await page.locator('#platform').selectOption('wokwi');invalidNext=true;await page.locator('#makePlan').click();await waitIdle();
-  assert.match(await page.locator('#status').textContent(),/缺少有效/);assert.equal(await page.locator('#planCard').isVisible(),false);
+  assert.match(await page.locator('#status').textContent(),/missing a valid/);assert.equal(await page.locator('#planCard').isVisible(),false);
   await generate();await page.locator('#controls summary').click();await page.locator('#singleStep').click();await waitIdle();
-  assert.match(await page.locator('#status').textContent(),/模型报告完成/);
+  assert.match(await page.locator('#status').textContent(),/Model reports completion/);
   await page.locator('[data-tab=inspect]').click();await page.locator('#analyze').click();await waitIdle();assert.match(await page.locator('#analysisOutput').textContent(),/fixture inspection/);
-  await page.locator('[data-tab=wiring]').click();await page.locator('#question').fill('如何连接 LED？');await page.locator('#ask').click();await waitIdle();assert.match(await page.locator('#answerOutput').textContent(),/限流电阻/);
+  await page.locator('[data-tab=wiring]').click();await page.locator('#question').fill('How do I wire an LED?');await page.locator('#ask').click();await waitIdle();assert.match(await page.locator('#answerOutput').textContent(),/current-limiting resistor/);
   await page.locator('[data-view=settings]').click();await page.locator('#saveSettings').click();await waitIdle();assert.equal(await page.evaluate(()=>fixture.state.settings.model),'draft-model');
-  // Test persistence, key removal, and text-only planning without a simulator tab.
   await page.locator('#apiKey').fill('fixture-key');await page.locator('.advanced summary').click();await page.locator('#rememberKey').check();await page.locator('#saveSettings').click();await waitIdle();
   assert.equal(await page.evaluate(()=>fixture.state.savedKey),'fixture-key');
   await page.locator('#rememberKey').uncheck();await page.locator('#vision').uncheck();await page.locator('#saveSettings').click();await waitIdle();
@@ -101,7 +97,7 @@ try {
   await page.evaluate(()=>{fixture.tabUrl='https://example.com/';});
   await page.locator('[data-view=workspace]').click();await page.locator('[data-tab=build]').click();await generate();
   assert.equal(requests.at(-1).model,'draft-model');assert.equal(typeof requests.at(-1).messages.at(-1).content,'string');
-  await page.locator('#includeCurrent').check();await page.locator('#makePlan').click();await waitIdle();assert.match(await page.locator('#status').textContent(),/图片能力/);
+  await page.locator('#includeCurrent').check();await page.locator('#makePlan').click();await waitIdle();assert.match(await page.locator('#status').textContent(),/image support/);
   for(const width of [300,390,600]){
     await page.setViewportSize({width,height:900});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No horizontal page overflow at '+width);

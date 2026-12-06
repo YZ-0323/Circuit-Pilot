@@ -1,47 +1,47 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Circuit Pilot</title><link rel="stylesheet" href="panel.css"></head>
 <body>
   <header class="hero"><div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span><div>Circuit Pilot<small>TINKERCAD / WOKWI</small></div><span class="version">0.2</span></div>
-    <nav class="view-tabs" aria-label="主导航"><button data-view="workspace" class="selected" aria-pressed="true">工作台</button><button data-view="settings" aria-pressed="false">AI 设置</button></nav>
+    <nav class="view-tabs" aria-label="Main navigation"><button data-view="workspace" class="selected" aria-pressed="true">Workspace</button><button data-view="settings" aria-pressed="false">AI settings</button></nav>
   </header>
   <main>
-    <section id="workspace" aria-label="工作台">
-      <div class="connection"><span id="led" class="dot"></span><span id="pageStatus">正在检查编辑器…</span><button id="refresh" class="text-button" aria-label="刷新编辑器状态">刷新</button></div>
-      <button id="openSettings" class="model-link"><span>当前 AI</span><strong id="modelBadge">未配置</strong><span aria-hidden="true">›</span></button>
-      <nav class="tabs" aria-label="功能"><button class="selected" data-tab="build" aria-pressed="true">生成</button><button data-tab="inspect" aria-pressed="false">检查</button><button data-tab="wiring" aria-pressed="false">接线问答</button></nav>
+    <section id="workspace" aria-label="Workspace">
+      <div class="connection"><span id="led" class="dot"></span><span id="pageStatus">Checking editor…</span><button id="refresh" class="text-button" aria-label="Refresh editor status">Refresh</button></div>
+      <button id="openSettings" class="model-link"><span>Active AI</span><strong id="modelBadge">Not configured</strong><span aria-hidden="true">›</span></button>
+      <nav class="tabs" aria-label="Tools"><button class="selected" data-tab="build" aria-pressed="true">Generate</button><button data-tab="inspect" aria-pressed="false">Inspect</button><button data-tab="wiring" aria-pressed="false">Wiring help</button></nav>
       <section id="build" class="tab-body">
-        <div class="section-heading"><h1>创建电路</h1><label class="platform-label"><span class="sr-only">目标平台</span><select id="platform"><option value="tinkercad">Tinkercad</option><option value="wokwi">Wokwi</option></select></label></div>
-        <label for="task" class="sr-only">电路需求</label><textarea id="task" rows="4" placeholder="想做什么电路？例如：用 Arduino 让 LED 每秒闪烁。"></textarea>
-        <div class="chips" aria-label="示例"><button data-example="led">LED 闪烁</button><button data-example="pot">旋钮调光</button><button data-example="plant">自动浇水</button></div>
-        <div class="inline"><label class="check"><input id="includeCurrent" type="checkbox">参考当前电路</label><label class="file-button" for="reference">＋ 参考图片<input id="reference" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
-        <div id="referenceInfo" class="hint" hidden><span id="referenceName"></span><button id="removeReference" class="text-button">移除</button></div>
-        <button id="makePlan" class="primary wide">生成方案</button>
-        <p id="platformHint" class="hint">接线图 · 元件清单 · 接线首尾 · 代码</p>
-        <article id="planCard" class="card" hidden><div id="planOutput"></div><button id="exportBundle" class="primary wide">下载全部文件 .zip</button><details class="downloads"><summary>单独导出</summary><div class="export-grid"><button id="exportDiagram">diagram.json</button><button id="exportCode">代码</button><button id="exportWiringSvg">接线图 .svg</button><button id="exportParts">元件清单 .csv</button><button id="exportWires">接线首尾 .csv</button><button id="exportPlan">方案 .json</button></div></details></article>
-        <details id="controls" class="card" hidden><summary id="runLabel">在编辑器中搭建</summary><label>操作上限<input id="stepLimit" type="number" min="1" max="200" value="40"></label><div class="row"><button id="start" class="primary">开始搭建</button><button id="singleStep">执行一步</button></div><p class="hint">保持编辑器在前台。Alt + Shift + S 停止。</p></details>
+        <div class="section-heading"><h1>Create a circuit</h1><label class="platform-label"><span class="sr-only">Target platform</span><select id="platform"><option value="tinkercad">Tinkercad</option><option value="wokwi">Wokwi</option></select></label></div>
+        <label for="task" class="sr-only">Circuit requirements</label><textarea id="task" rows="4" placeholder="Describe your circuit. For example: blink an LED every second with Arduino."></textarea>
+        <div class="chips" aria-label="Examples"><button data-example="led">Blink LED</button><button data-example="pot">LED dimmer</button><button data-example="plant">Watering</button></div>
+        <div class="inline"><label class="check"><input id="includeCurrent" type="checkbox">Use current circuit</label><label class="file-button" for="reference">＋ Reference image<input id="reference" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+        <div id="referenceInfo" class="hint" hidden><span id="referenceName"></span><button id="removeReference" class="text-button">Remove</button></div>
+        <button id="makePlan" class="primary wide">Generate plan</button>
+        <p id="platformHint" class="hint">Wiring diagram · Parts · Connections · Code</p>
+        <article id="planCard" class="card" hidden><div id="planOutput"></div><button id="exportBundle" class="primary wide">Download all .zip</button><details class="downloads"><summary>Individual files</summary><div class="export-grid"><button id="exportDiagram">diagram.json</button><button id="exportCode">Code</button><button id="exportWiringSvg">Wiring .svg</button><button id="exportParts">Parts .csv</button><button id="exportWires">Connections .csv</button><button id="exportPlan">Plan .json</button></div></details></article>
+        <details id="controls" class="card" hidden><summary id="runLabel">Build in editor</summary><label>Action limit<input id="stepLimit" type="number" min="1" max="200" value="40"></label><div class="row"><button id="start" class="primary">Start building</button><button id="singleStep">Run one step</button></div><p class="hint">Keep the editor in front. Alt + Shift + S to stop.</p></details>
       </section>
-      <section id="inspect" class="tab-body" hidden><h1>检查电路</h1><p class="intro">检查当前画面的元件、接线与问题。</p><button id="analyze" class="primary wide">检查当前电路</button><label class="check monitor"><input id="monitor" type="checkbox">每 60 秒检查一次</label><article id="analysisOutput" class="card" hidden></article></section>
-      <section id="wiring" class="tab-body" hidden><h1>接线问答</h1><label for="question" class="sr-only">接线问题</label><textarea id="question" rows="3" placeholder="例如：电机为什么不能直接接到 Arduino 引脚？"></textarea><button id="ask" class="primary wide">询问 AI</button><article id="answerOutput" class="card" hidden></article><details class="card"><summary>元件参考</summary><label for="knowledgeSearch" class="sr-only">搜索元件</label><input id="knowledgeSearch" type="search" placeholder="LED、电位器、电机…"><div id="knowledgeCards"></div></details></section>
+      <section id="inspect" class="tab-body" hidden><h1>Inspect circuit</h1><p class="intro">Review visible components, wiring, and issues.</p><button id="analyze" class="primary wide">Inspect circuit</button><label class="check monitor"><input id="monitor" type="checkbox">Inspect every 60 seconds</label><article id="analysisOutput" class="card" hidden></article></section>
+      <section id="wiring" class="tab-body" hidden><h1>Wiring help</h1><label for="question" class="sr-only">Wiring question</label><textarea id="question" rows="3" placeholder="Why can a motor not connect directly to an Arduino pin?"></textarea><button id="ask" class="primary wide">Ask AI</button><article id="answerOutput" class="card" hidden></article><details class="card"><summary>Component reference</summary><label for="knowledgeSearch" class="sr-only">Search components</label><input id="knowledgeSearch" type="search" placeholder="LED, potentiometer, motor…"><div id="knowledgeCards"></div></details></section>
     </section>
-    <section id="settings" aria-label="AI 设置" hidden>
-      <div class="section-heading"><h1>AI 设置</h1><span id="settingsState" class="badge">已保存</span></div>
-      <p class="intro">配置连接后，回到工作台使用。</p>
-      <div class="preset" aria-label="服务预设"><button data-preset="custom">第三方 API</button><button data-preset="ollama">Ollama</button><button data-preset="lmstudio">LM Studio</button></div>
-      <label>API 地址<input id="baseUrl" type="url" placeholder="https://api.example.com/v1" autocomplete="off"></label>
-      <label>API Key <span class="muted">本地服务可留空</span><input id="apiKey" type="password" placeholder="输入密钥" autocomplete="off"></label>
-      <label for="model">模型</label><div class="input-row"><input id="model" list="models" placeholder="模型 ID"><button id="listModels">获取列表</button></div><datalist id="models"></datalist>
-      <label class="check"><input id="vision" type="checkbox" checked>支持图片输入</label>
-      <details class="advanced card"><summary>高级设置</summary><label class="check"><input id="rememberKey" type="checkbox">在此浏览器保存密钥</label><label class="check"><input id="jsonMode" type="checkbox">启用 JSON 模式</label><label>超时 / 秒<input id="timeout" type="number" min="20" max="600" value="180"></label><p class="hint">密钥默认只保留到浏览器关闭。文字模型也可生成方案；检查和自动搭建需要图片能力。</p></details>
-      <div class="row"><button id="saveSettings" class="primary">保存配置</button><button id="testModel">测试连接</button></div>
-      <p class="hint">支持 OpenAI 兼容接口。任务与所选图片直接发送至此地址。</p>
+    <section id="settings" aria-label="AI settings" hidden>
+      <div class="section-heading"><h1>AI settings</h1><span id="settingsState" class="badge">Saved</span></div>
+      <p class="intro">Set up your connection, then return to the workspace.</p>
+      <div class="preset" aria-label="Service presets"><button data-preset="custom">Custom API</button><button data-preset="ollama">Ollama</button><button data-preset="lmstudio">LM Studio</button></div>
+      <label>API endpoint<input id="baseUrl" type="url" placeholder="https://api.example.com/v1" autocomplete="off"></label>
+      <label>API Key <span class="muted">Optional for local services</span><input id="apiKey" type="password" placeholder="Enter API key" autocomplete="off"></label>
+      <label for="model">Model</label><div class="input-row"><input id="model" list="models" placeholder="Model ID"><button id="listModels">Load list</button></div><datalist id="models"></datalist>
+      <label class="check"><input id="vision" type="checkbox" checked>Supports images</label>
+      <details class="advanced card"><summary>Advanced</summary><label class="check"><input id="rememberKey" type="checkbox">Save key in this browser</label><label class="check"><input id="jsonMode" type="checkbox">Enable JSON mode</label><label>Timeout / seconds<input id="timeout" type="number" min="20" max="600" value="180"></label><p class="hint">Keys last for this browser session by default. Text models can generate plans; inspection and building require image support.</p></details>
+      <div class="row"><button id="saveSettings" class="primary">Save settings</button><button id="testModel">Test connection</button></div>
+      <p class="hint">Uses OpenAI-compatible APIs. Tasks and selected images go directly to this endpoint.</p>
     </section>
-    <div id="status" class="status" role="status" aria-live="polite">选择平台，描述电路需求。</div>
-    <button id="stop" class="stop wide" hidden>停止任务</button>
+    <div id="status" class="status" role="status" aria-live="polite">Choose a platform and describe your circuit.</div>
+    <button id="stop" class="stop wide" hidden>Stop task</button>
     <div id="activity">
-      <details id="observation" class="card" hidden><summary>最新画面</summary><img id="screenshot" alt="最新电路编辑器画面"><p id="observationMeta" class="hint"></p></details>
-      <details class="activity-log"><summary>运行记录 <span id="logCount" class="badge">0</span></summary><ol id="logs"></ol><div class="row"><button id="exportLog">导出记录</button><button id="clearLog">清空</button></div></details>
-      <footer>生成后请核对引脚并运行仿真。</footer>
+      <details id="observation" class="card" hidden><summary>Latest screenshot</summary><img id="screenshot" alt="Latest circuit editor screenshot"><p id="observationMeta" class="hint"></p></details>
+      <details class="activity-log"><summary>Activity log <span id="logCount" class="badge">0</span></summary><ol id="logs"></ol><div class="row"><button id="exportLog">Export log</button><button id="clearLog">Clear</button></div></details>
+      <footer>Verify pins and run the simulation.</footer>
     </div>
   </main>
   <script type="module" src="panel.js"></script>

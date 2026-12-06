@@ -13,7 +13,6 @@ export async function requestModel(config, messages, {signal, fetchImpl=fetch}={
     if (config.apiKey?.trim()) headers.Authorization = `Bearer ${config.apiKey.trim()}`;
     const body = {model:config.model.trim(), messages, stream:false};
     if (config.jsonMode) body.response_format = {type:'json_object'};
-    // No temperature/max_tokens defaults: some reasoning models reject them.
     const response = await fetchImpl(endpoint.chat, {method:'POST', headers, body:JSON.stringify(body), signal:controller.signal, redirect:'error', credentials:'omit', cache:'no-store'});
     if (!response.ok) {
       const hints = {401:'API key is invalid or missing',403:'Access denied; check permissions or the local service Origin settings',404:'Endpoint or model not found',429:'Quota exceeded or rate limit reached',400:'Unsupported request format; check image support or disable JSON mode'};
